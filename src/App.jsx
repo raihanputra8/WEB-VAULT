@@ -301,8 +301,7 @@ export default function App() {
           /* Unlocked Content if logged in */
           <>
             {/* Banner Studio NISKALA (Sleek Matte Black Luxury Minimalist UI) */}
-            <div className="mb-3 sm:mb-6 p-3.5 sm:p-6 md:p-8 bg-white border border-slate-200/80 rounded-[1.5rem] sm:rounded-[2.5rem] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-6 shadow-xl shadow-slate-950/5 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-72 h-72 bg-slate-900/5 rounded-full filter blur-3xl pointer-events-none"></div>
+            <div className="mb-3 sm:mb-6 p-3.5 sm:p-6 md:p-8 bg-white border border-slate-200/80 rounded-[1.5rem] sm:rounded-[2.5rem] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-6 shadow-sm relative overflow-hidden">
 
               <div className="flex items-center gap-3 z-10 w-full sm:w-auto justify-between sm:justify-start">
                 <div className="flex items-center gap-3">

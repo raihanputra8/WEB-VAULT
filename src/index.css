@@ -11,22 +11,9 @@
 
   body {
     @apply bg-[#F8F9FA] text-slate-800 font-['Plus_Jakarta_Sans',sans-serif] selection:bg-zinc-900 selection:text-white;
-    background-image: 
-      radial-gradient(at 10% 0%, rgba(15, 23, 42, 0.03) 0px, transparent 40%),
-      radial-gradient(at 90% 100%, rgba(30, 41, 59, 0.02) 0px, transparent 50%),
-      radial-gradient(at 50% 50%, rgba(255, 255, 255, 0.8) 0px, transparent 100%);
-    background-attachment: fixed;
-    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-}
-
-/* Fluid hardware acceleration helpers */
-.gpu-layer {
-  transform: translateZ(0);
-  will-change: transform, opacity;
-  backface-visibility: hidden;
 }
 
 /* Native-feeling touch inertia scrollbar hiding */
@@ -57,13 +44,4 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #18181b;
-}
-
-/* Touch feedback spring micro-animation */
-.touch-active {
-  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.15s ease;
-}
-.touch-active:active {
-  transform: scale(0.97);
-  opacity: 0.9;
 }

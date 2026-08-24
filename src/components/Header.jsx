@@ -3,11 +3,11 @@ import GoogleAuthButton from './GoogleAuthButton';
 
 export default function Header({ activeTab, setActiveTab, borrowedCount = 0, user, setUser }) {
   return (
-    <header className="sticky top-2 sm:top-3 z-50 max-w-5xl mx-auto px-1.5 sm:px-4 w-full transform-gpu">
-      <div className="bg-white/95 border border-slate-200/90 rounded-full px-2 py-1 sm:px-5 sm:py-2.5 shadow-xl shadow-slate-950/5 backdrop-blur-md flex items-center justify-between gap-1 sm:gap-3">
+    <header className="sticky top-2 sm:top-3 z-50 max-w-5xl mx-auto px-1.5 sm:px-4 w-full">
+      <div className="bg-white border border-slate-200 rounded-full px-2 py-1 sm:px-5 sm:py-2.5 shadow-md flex items-center justify-between gap-1 sm:gap-3">
         {/* Brand Logo & Name */}
-        <div className="flex items-center gap-1.5 sm:gap-3 cursor-pointer group shrink-0 active:scale-95 transition-transform" onClick={() => setActiveTab('katalog')}>
-          <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white border border-slate-200 shadow-sm group-hover:scale-105 transition-all duration-300 flex items-center justify-center shrink-0 overflow-hidden">
+        <div className="flex items-center gap-1.5 sm:gap-3 cursor-pointer group shrink-0" onClick={() => setActiveTab('katalog')}>
+          <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
             <img 
               src="/niskala-logo.png" 
               alt="NISKALA ASIA Logo" 
@@ -19,7 +19,7 @@ export default function Header({ activeTab, setActiveTab, borrowedCount = 0, use
               <span className="font-extrabold text-slate-900 tracking-tight text-base block leading-none">
                 NISKALA ASIA <span className="text-zinc-900 font-black">VAULT</span>
               </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 animate-pulse"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-zinc-900"></span>
             </div>
             <span className="text-[9px] text-slate-400 font-bold tracking-widest uppercase block mt-0.5">
               NISKALA Studio

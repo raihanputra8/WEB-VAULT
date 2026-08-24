@@ -22,35 +22,35 @@ export default function AssetCard({ asset, onBorrow, onReturn, isAdmin, onEdit, 
   const mainBorrowerName = userActiveLoan ? userActiveLoan.borrowerName : (assetActiveLoans[0]?.borrowerName || 'Staf Studio');
 
   return (
-    <div className="group bg-white border border-slate-200/90 rounded-[2rem] p-5 hover:border-slate-400 hover:shadow-xl hover:shadow-slate-950/5 transition-all duration-300 flex flex-col justify-between relative overflow-hidden transform-gpu touch-manipulation">
+    <div className="bg-white border border-slate-200/90 rounded-[2rem] p-5 shadow-sm flex flex-col justify-between relative overflow-hidden">
       <div>
         {/* Gambar & Badge Status Stok */}
-        <div className="relative aspect-video w-full bg-slate-100 rounded-2xl overflow-hidden mb-4 border border-slate-200/60 group-hover:border-slate-300 transition">
+        <div className="relative aspect-video w-full bg-slate-100 rounded-2xl overflow-hidden mb-4 border border-slate-200/60">
           <img
             src={asset.image_url}
             alt={asset.name}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 will-change-transform"
+            className="w-full h-full object-cover"
             onError={(e) => {
               e.target.src = 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=500&q=80';
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent opacity-40 pointer-events-none"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/30 via-transparent to-transparent opacity-30 pointer-events-none"></div>
 
           {/* Admin Quick Action Buttons (Edit / Delete) */}
           {isAdmin && (
             <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 z-10">
               <button
                 onClick={() => onEdit && onEdit(asset)}
-                className="p-2 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 text-slate-700 hover:text-black hover:border-slate-400 shadow-md transition"
+                className="p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-black shadow-sm transition"
                 title="Edit Details Aset"
               >
                 <Edit2 size={13} />
               </button>
               <button
                 onClick={() => onDelete && onDelete(asset)}
-                className="p-2 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 text-red-600 hover:text-red-700 hover:border-red-300 shadow-md transition"
+                className="p-2 rounded-xl bg-white border border-slate-200 text-red-600 hover:text-red-700 shadow-sm transition"
                 title="Hapus Aset"
               >
                 <Trash2 size={13} />
@@ -59,10 +59,10 @@ export default function AssetCard({ asset, onBorrow, onReturn, isAdmin, onEdit, 
           )}
 
           {/* Badge Ketersediaan Stok */}
-          <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/95 backdrop-blur-md border border-slate-200/90 text-slate-800 shadow-md">
+          <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-white border border-slate-200 text-slate-800 shadow-sm">
             <span
               className={`w-2 h-2 rounded-full ${
-                isAvailable ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse' : 'bg-slate-900 shadow-[0_0_8px_rgba(15,23,42,0.6)]'
+                isAvailable ? 'bg-emerald-500' : 'bg-slate-900'
               }`}
             ></span>
             {isAvailable ? `Stok: ${availableQuantity}/${totalQuantity}` : 'Habis Dipinjam'}
