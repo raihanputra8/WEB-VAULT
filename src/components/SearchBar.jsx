@@ -40,7 +40,7 @@ export default function SearchBar({
               <button
                 key={category}
                 onClick={() => setSelectedCategory(category)}
-                className={`px-3 py-1 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-extrabold rounded-full transition-all duration-200 whitespace-nowrap ${
+                className={`px-3 py-1 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-extrabold rounded-full transition-all duration-200 whitespace-nowrap active:scale-95 touch-manipulation ${
                   isSelected
                     ? 'bg-zinc-900 text-white shadow-md shadow-zinc-950/20'
                     : 'bg-slate-100 text-slate-600 border border-slate-200/70 hover:bg-slate-200 hover:text-slate-900'

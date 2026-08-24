@@ -3,10 +3,10 @@ import GoogleAuthButton from './GoogleAuthButton';
 
 export default function Header({ activeTab, setActiveTab, borrowedCount = 0, user, setUser }) {
   return (
-    <header className="sticky top-2 sm:top-3 z-50 max-w-5xl mx-auto px-1.5 sm:px-4 w-full">
+    <header className="sticky top-2 sm:top-3 z-50 max-w-5xl mx-auto px-1.5 sm:px-4 w-full transform-gpu">
       <div className="bg-white/95 border border-slate-200/90 rounded-full px-2 py-1 sm:px-5 sm:py-2.5 shadow-xl shadow-slate-950/5 backdrop-blur-md flex items-center justify-between gap-1 sm:gap-3">
         {/* Brand Logo & Name */}
-        <div className="flex items-center gap-1.5 sm:gap-3 cursor-pointer group shrink-0" onClick={() => setActiveTab('katalog')}>
+        <div className="flex items-center gap-1.5 sm:gap-3 cursor-pointer group shrink-0 active:scale-95 transition-transform" onClick={() => setActiveTab('katalog')}>
           <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white border border-slate-200 shadow-sm group-hover:scale-105 transition-all duration-300 flex items-center justify-center shrink-0 overflow-hidden">
             <img 
               src="/niskala-logo.png" 
@@ -32,7 +32,7 @@ export default function Header({ activeTab, setActiveTab, borrowedCount = 0, use
           <nav className="flex items-center p-0.5 sm:p-1 bg-slate-100/90 rounded-full border border-slate-200/80">
             <button 
               onClick={() => setActiveTab('katalog')}
-              className={`px-2.5 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-sm font-extrabold rounded-full transition-all duration-200 ${
+              className={`px-2.5 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-sm font-extrabold rounded-full transition-all duration-200 active:scale-95 touch-manipulation ${
                 activeTab === 'katalog' 
                   ? 'text-white bg-zinc-900 shadow-md shadow-zinc-950/20' 
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
@@ -43,7 +43,7 @@ export default function Header({ activeTab, setActiveTab, borrowedCount = 0, use
 
             <button 
               onClick={() => setActiveTab('pinjaman')}
-              className={`px-2.5 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-sm font-extrabold rounded-full transition-all duration-200 flex items-center gap-1 ${
+              className={`px-2.5 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-sm font-extrabold rounded-full transition-all duration-200 flex items-center gap-1 active:scale-95 touch-manipulation ${
                 activeTab === 'pinjaman' 
                   ? 'text-white bg-zinc-900 shadow-md shadow-zinc-950/20' 
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
@@ -61,7 +61,7 @@ export default function Header({ activeTab, setActiveTab, borrowedCount = 0, use
 
             <button 
               onClick={() => setActiveTab('riwayat')}
-              className={`px-2.5 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-sm font-extrabold rounded-full transition-all duration-200 ${
+              className={`px-2.5 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-sm font-extrabold rounded-full transition-all duration-200 active:scale-95 touch-manipulation ${
                 activeTab === 'riwayat' 
                   ? 'text-white bg-zinc-900 shadow-md shadow-zinc-950/20' 
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'

@@ -22,14 +22,16 @@ export default function AssetCard({ asset, onBorrow, onReturn, isAdmin, onEdit, 
   const mainBorrowerName = userActiveLoan ? userActiveLoan.borrowerName : (assetActiveLoans[0]?.borrowerName || 'Staf Studio');
 
   return (
-    <div className="group bg-white border border-slate-200/90 rounded-[2rem] p-5 hover:border-slate-400 hover:shadow-xl hover:shadow-slate-950/5 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+    <div className="group bg-white border border-slate-200/90 rounded-[2rem] p-5 hover:border-slate-400 hover:shadow-xl hover:shadow-slate-950/5 transition-all duration-300 flex flex-col justify-between relative overflow-hidden transform-gpu touch-manipulation">
       <div>
         {/* Gambar & Badge Status Stok */}
         <div className="relative aspect-video w-full bg-slate-100 rounded-2xl overflow-hidden mb-4 border border-slate-200/60 group-hover:border-slate-300 transition">
           <img
             src={asset.image_url}
             alt={asset.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 will-change-transform"
             onError={(e) => {
               e.target.src = 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=500&q=80';
             }}
