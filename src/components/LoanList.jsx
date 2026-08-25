@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, User, Clock, ArrowLeft, CheckCircle, Search, X, Tag, FileText, ArrowRight } from 'lucide-react';
+import { Calendar, User, Clock, ArrowLeft, CheckCircle, Search, X, Tag, FileText, Download } from 'lucide-react';
 import { getTodayLocalDate } from '../services/supabaseService';
 
 export default function LoanList({ loans, assets, onReturn, onBackToCatalog, user = null, isAdmin = false }) {
@@ -18,6 +18,31 @@ export default function LoanList({ loans, assets, onReturn, onBackToCatalog, use
     return borrower.includes(q) || assetName.includes(q) || assetCode.includes(q);
   });
 
+  const handleExportCSV = () => {
+    if (activeLoans.length === 0) return;
+
+    const headers = ['ID Transaksi,Kode Aset,Nama Barang,Peminjam,Email Peminjam,Tgl Pinjam,Keperluan,Status'];
+    const rows = activeLoans.map((l) => {
+      const a = getAsset(l.assetId);
+      const borrower = l.borrowerName || l.user_name || '-';
+      const email = l.borrowerEmail || l.user_email || '-';
+      const borrowDate = l.borrowDate || l.borrow_date || '-';
+      const purpose = l.purpose || '-';
+      const assetCode = a.asset_code || '-';
+      const assetName = a.name || l.asset_name || 'Aset Dihapus';
+      return `"${l.id}","${assetCode}","${assetName}","${borrower}","${email}","${borrowDate}","${purpose}","Dipinjam Aktif"`;
+    });
+
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers, ...rows].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `pinjaman_aktif_niskala_${getTodayLocalDate()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header View */}
@@ -26,12 +51,22 @@ export default function LoanList({ loans, assets, onReturn, onBackToCatalog, use
           <h2 className="text-xl font-black text-slate-900">Pinjaman Aktif Studio</h2>
           <p className="text-xs text-slate-500">Daftar pencatatan sirkulasi barang yang sedang dibawa / dipinjam pengguna.</p>
         </div>
-        <button
-          onClick={onBackToCatalog}
-          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 hover:text-slate-900 px-4 py-2 rounded-full bg-white border border-slate-200 hover:bg-slate-50 transition self-start sm:self-auto shadow-sm"
-        >
-          <ArrowLeft size={14} /> Kembali ke Katalog
-        </button>
+        <div className="flex items-center gap-2">
+          {activeLoans.length > 0 && (
+            <button
+              onClick={handleExportCSV}
+              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-white bg-zinc-900 hover:bg-black px-4 py-2 rounded-full transition shadow-md shadow-zinc-950/20 active:scale-95"
+            >
+              <Download size={13} /> Export CSV
+            </button>
+          )}
+          <button
+            onClick={onBackToCatalog}
+            className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 hover:text-slate-900 px-4 py-2 rounded-full bg-white border border-slate-200 hover:bg-slate-50 transition shadow-sm"
+          >
+            <ArrowLeft size={14} /> Kembali
+          </button>
+        </div>
       </div>
 
       {/* Search Input */}
@@ -87,10 +122,8 @@ export default function LoanList({ loans, assets, onReturn, onBackToCatalog, use
                 key={loan.id}
                 className="bg-white border border-slate-200/90 rounded-[2rem] p-4 sm:p-5 shadow-lg shadow-slate-950/5 hover:border-slate-400 transition-all duration-300 flex flex-col gap-4"
               >
-                {/* Upper Section: Asset Info & Borrower Badge */}
+                {/* Upper Section */}
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-                  
-                  {/* Detail Barang */}
                   <div className="flex items-center gap-3.5">
                     <div className="relative shrink-0">
                       <img
@@ -125,7 +158,6 @@ export default function LoanList({ loans, assets, onReturn, onBackToCatalog, use
                     </div>
                   </div>
 
-                  {/* Detail Peminjam Box */}
                   <div className="w-full md:w-auto bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between md:justify-start gap-3 shrink-0">
                     <div className="flex items-center gap-2.5">
                       <div className="w-9 h-9 rounded-full bg-zinc-900 text-white flex items-center justify-center font-black text-xs shadow-sm">
@@ -148,10 +180,8 @@ export default function LoanList({ loans, assets, onReturn, onBackToCatalog, use
                   </div>
                 </div>
 
-                {/* Lower Section: Dates, Purpose & Action Button */}
+                {/* Lower Section */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-1">
-                  
-                  {/* Schedule Badges */}
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <div className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full border border-slate-200/70 font-semibold">
                       <Clock size={13} className="text-slate-400" />
@@ -167,7 +197,6 @@ export default function LoanList({ loans, assets, onReturn, onBackToCatalog, use
                     )}
                   </div>
 
-                  {/* Return Button */}
                   <div className="w-full sm:w-auto self-end sm:self-center">
                     {canReturnThisLoan ? (
                       <button
@@ -192,4 +221,3 @@ export default function LoanList({ loans, assets, onReturn, onBackToCatalog, use
     </div>
   );
 }
-

@@ -8,6 +8,8 @@ import AddAssetModal from './components/AddAssetModal';
 import EditAssetModal from './components/EditAssetModal';
 import HistoryLog from './components/HistoryLog';
 import GoogleAuthButton from './components/GoogleAuthButton';
+import ConfirmModal from './components/ConfirmModal';
+import AssetDetailModal from './components/AssetDetailModal';
 import { INITIAL_ASSETS, INITIAL_LOANS } from './data/mockData';
 import { isSupabaseConfigured } from './lib/supabaseClient';
 import { 
@@ -21,7 +23,7 @@ import {
   syncUserToDb,
   getTodayLocalDate
 } from './services/supabaseService';
-import { CheckCircle2, Sparkles, RotateCcw, Plus, Database, Lock, ShieldAlert, Package, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, RotateCcw, Plus, Database, Lock, ShieldAlert, Package, CheckCircle, Clock } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('katalog'); // 'katalog' | 'pinjaman' | 'riwayat'
@@ -69,15 +71,29 @@ export default function App() {
     loadInitialData();
   }, []);
 
-  // Search & Category Filter
+  // Search, Category, Status & Sort Filter States
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All'); // 'All' | 'available' | 'borrowed'
+  const [sortOption, setSortOption] = useState('newest'); // 'newest' | 'name-asc' | 'stock-desc'
 
   // Modal & Notification Toast States
   const [selectedAssetForBorrow, setSelectedAssetForBorrow] = useState(null);
+  const [selectedAssetForDetail, setSelectedAssetForDetail] = useState(null);
   const [isAddAssetOpen, setIsAddAssetOpen] = useState(false);
   const [editingAsset, setEditingAsset] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+
+  // Custom Confirm Dialog State
+  const [confirmDialog, setConfirmDialog] = useState({
+    isOpen: false,
+    title: '',
+    message: '',
+    confirmText: 'Ya',
+    cancelText: 'Batal',
+    onConfirm: null,
+    variant: 'danger'
+  });
 
   // Dynamic Categories automatically computed from current assets
   const dynamicCategories = useMemo(() => {
@@ -108,9 +124,9 @@ export default function App() {
     }
   }, [loans, isLoading]);
 
-  // Filter Assets by search & category
+  // Filter & Sort Assets
   const filteredAssets = useMemo(() => {
-    return assets.filter((asset) => {
+    let result = assets.filter((asset) => {
       const matchesSearch =
         asset.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         asset.asset_code.toLowerCase().includes(searchQuery.toLowerCase());
@@ -118,9 +134,35 @@ export default function App() {
       const matchesCategory =
         selectedCategory === 'All' || asset.category === selectedCategory;
 
-      return matchesSearch && matchesCategory;
+      // Status calculation
+      const totalQty = Math.max(1, asset.quantity || 1);
+      const activeCount = loans.filter((l) => l.assetId === asset.id && l.status === 'active').length;
+      const availableQty = Math.max(0, totalQty - activeCount);
+      const isAvailable = availableQty > 0;
+
+      const matchesStatus =
+        statusFilter === 'All' ||
+        (statusFilter === 'available' && isAvailable) ||
+        (statusFilter === 'borrowed' && !isAvailable);
+
+      return matchesSearch && matchesCategory && matchesStatus;
     });
-  }, [assets, searchQuery, selectedCategory]);
+
+    // Sorting
+    result = [...result].sort((a, b) => {
+      if (sortOption === 'name-asc') {
+        return a.name.localeCompare(b.name);
+      } else if (sortOption === 'stock-desc') {
+        const qtyA = Math.max(1, a.quantity || 1);
+        const qtyB = Math.max(1, b.quantity || 1);
+        return qtyB - qtyA;
+      }
+      // default: newest by ID
+      return String(b.id).localeCompare(String(a.id));
+    });
+
+    return result;
+  }, [assets, loans, searchQuery, selectedCategory, statusFilter, sortOption]);
 
   const showNotification = (msg) => {
     setToastMessage(msg);
@@ -145,15 +187,24 @@ export default function App() {
     showNotification(`Berhasil mengupdate aset ${updatedAsset.name}`);
   };
 
-  // Handler Hapus Aset
-  const handleDeleteAsset = async (assetToDelete) => {
-    if (window.confirm(`Apakah Anda yakin ingin menghapus aset "${assetToDelete.name}"?`)) {
-      const updatedAssets = assets.filter((a) => a.id !== assetToDelete.id);
-      setAssets(updatedAssets);
-      localStorage.setItem('niskala_assets', JSON.stringify(updatedAssets));
-      await deleteAssetFromDb(assetToDelete.id);
-      showNotification(`Aset "${assetToDelete.name}" telah dihapus.`);
-    }
+  // Request Hapus Aset (dengan Custom Confirm Modal)
+  const requestDeleteAsset = (assetToDelete) => {
+    setConfirmDialog({
+      isOpen: true,
+      title: `Hapus Aset "${assetToDelete.name}"?`,
+      message: `Tindakan ini akan menghapus aset dengan kode ${assetToDelete.asset_code} secara permanen dari basis data studio NISKALA.`,
+      confirmText: 'Ya, Hapus Aset',
+      cancelText: 'Batal',
+      variant: 'danger',
+      onConfirm: async () => {
+        setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
+        const updatedAssets = assets.filter((a) => a.id !== assetToDelete.id);
+        setAssets(updatedAssets);
+        localStorage.setItem('niskala_assets', JSON.stringify(updatedAssets));
+        await deleteAssetFromDb(assetToDelete.id);
+        showNotification(`Aset "${assetToDelete.name}" telah dihapus.`);
+      }
+    });
   };
 
   // Handler Pinjam
@@ -192,7 +243,6 @@ export default function App() {
     let targetLoanId = loanId;
     let targetAssetId = assetId;
 
-    // If loanId not passed directly, find active loan matching assetId
     if (!targetLoanId && targetAssetId) {
       const matchLoan = loans.find(
         (l) => l.assetId === targetAssetId && l.status === 'active' &&
@@ -207,7 +257,6 @@ export default function App() {
         : l
     );
 
-    // Calculate remaining active loans for this asset
     const remainingActive = updatedLoans.filter(
       (l) => l.assetId === targetAssetId && l.status === 'active'
     ).length;
@@ -228,16 +277,26 @@ export default function App() {
     showNotification(`Berhasil mengembalikan ${targetAsset ? targetAsset.name : 'barang'}`);
   };
 
-  // Reset Data Demo
-  const handleResetData = () => {
-    if (window.confirm('Reset data ke kondisi awal demo?')) {
-      localStorage.removeItem('niskala_assets');
-      localStorage.removeItem('niskala_loans');
-      setAssets(INITIAL_ASSETS);
-      setLoans(INITIAL_LOANS);
-      setSelectedCategory('All');
-      showNotification('Data telah direset ke kondisi awal');
-    }
+  // Request Reset Data (dengan Custom Confirm Modal)
+  const requestResetData = () => {
+    setConfirmDialog({
+      isOpen: true,
+      title: 'Reset Data ke Awal Demo?',
+      message: 'Semua data aset buatan & catatan peminjaman terbaru akan dikembalikan ke kondisi sampel awal NISKALA ASIA.',
+      confirmText: 'Ya, Reset Data',
+      cancelText: 'Batal',
+      variant: 'warning',
+      onConfirm: () => {
+        setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
+        localStorage.removeItem('niskala_assets');
+        localStorage.removeItem('niskala_loans');
+        setAssets(INITIAL_ASSETS);
+        setLoans(INITIAL_LOANS);
+        setSelectedCategory('All');
+        setStatusFilter('All');
+        showNotification('Data telah direset ke kondisi awal');
+      }
+    });
   };
 
   // Summary Stats Computed Values
@@ -300,7 +359,7 @@ export default function App() {
         ) : (
           /* Unlocked Content if logged in */
           <>
-            {/* Banner Studio NISKALA (Sleek Matte Black Luxury Minimalist UI) */}
+            {/* Banner Studio NISKALA */}
             <div className="mb-3 sm:mb-6 p-3.5 sm:p-6 md:p-8 bg-white border border-slate-200/80 rounded-[1.5rem] sm:rounded-[2.5rem] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-6 shadow-sm relative overflow-hidden">
 
               <div className="flex items-center gap-3 z-10 w-full sm:w-auto justify-between sm:justify-start">
@@ -333,9 +392,9 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Mobile action buttons inline */}
-                <div className="flex items-center gap-1.5 sm:hidden">
-                  {isAdmin && (
+                {/* Mobile action buttons */}
+                {isAdmin && (
+                  <div className="flex items-center gap-1.5 sm:hidden">
                     <button
                       onClick={() => setIsAddAssetOpen(true)}
                       className="px-3 py-1.5 bg-zinc-900 text-white text-[11px] font-extrabold rounded-full shadow-md active:scale-95 flex items-center gap-1"
@@ -344,20 +403,13 @@ export default function App() {
                       <Plus className="w-3.5 h-3.5" />
                       <span>Tambah</span>
                     </button>
-                  )}
-                  <button
-                    onClick={handleResetData}
-                    className="p-1.5 text-slate-500 hover:text-slate-900 bg-slate-100 rounded-full border border-slate-200"
-                    title="Reset Demo"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                  </div>
+                )}
               </div>
 
               {/* Desktop action buttons */}
-              <div className="hidden sm:flex items-center gap-2 sm:gap-2.5 z-10">
-                {isAdmin && (
+              {isAdmin && (
+                <div className="hidden sm:flex items-center gap-2 sm:gap-2.5 z-10">
                   <button
                     onClick={() => setIsAddAssetOpen(true)}
                     className="px-4 py-2 sm:px-5 sm:py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-extrabold rounded-full transition-all duration-200 flex items-center gap-1.5 shadow-md shadow-zinc-950/20 active:scale-95"
@@ -365,20 +417,11 @@ export default function App() {
                     <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     Tambah Aset
                   </button>
-                )}
-
-                <button
-                  onClick={handleResetData}
-                  title="Reset data demo"
-                  className="px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 rounded-full transition flex items-center gap-1.5 shadow-sm"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Reset Demo
-                </button>
-              </div>
+                </div>
+              )}
             </div>
 
-            {/* Dashboard Inventory Stats Summary */}
+            {/* Inventory Stats Summary */}
             <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-8">
               <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-[2rem] p-2 sm:p-5 flex flex-col sm:flex-row items-center text-center sm:text-left gap-1 sm:gap-4 shadow-md shadow-slate-950/5 hover:border-slate-400 transition">
                 <div className="w-7 h-7 sm:w-12 sm:h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 shrink-0 shadow-inner">
@@ -419,16 +462,20 @@ export default function App() {
               <>
                 {activeTab === 'katalog' && (
                   <div>
-                    {/* Search Bar & Dynamic Filter Kategori Horizontal */}
+                    {/* Search Bar, Dynamic Filter & Sorting */}
                     <SearchBar
                       searchQuery={searchQuery}
                       setSearchQuery={setSearchQuery}
                       selectedCategory={selectedCategory}
                       setSelectedCategory={setSelectedCategory}
                       categories={dynamicCategories}
+                      statusFilter={statusFilter}
+                      setStatusFilter={setStatusFilter}
+                      sortOption={sortOption}
+                      setSortOption={setSortOption}
                     />
 
-                    {/* Grid 3 Kolom Card Barang Studio */}
+                    {/* Grid Asset Cards */}
                     <AssetGrid
                       assets={filteredAssets}
                       onBorrow={(asset) => setSelectedAssetForBorrow(asset)}
@@ -438,7 +485,8 @@ export default function App() {
                       }}
                       isAdmin={isAdmin}
                       onEdit={(asset) => setEditingAsset(asset)}
-                      onDelete={(asset) => handleDeleteAsset(asset)}
+                      onDelete={(asset) => requestDeleteAsset(asset)}
+                      onClickCard={(asset) => setSelectedAssetForDetail(asset)}
                       activeLoans={loans}
                       user={user}
                     />
@@ -490,6 +538,23 @@ export default function App() {
         />
       )}
 
+      {/* Asset Detail Modal */}
+      {selectedAssetForDetail && (
+        <AssetDetailModal
+          asset={selectedAssetForDetail}
+          onClose={() => setSelectedAssetForDetail(null)}
+          onBorrow={(asset) => setSelectedAssetForBorrow(asset)}
+          onReturn={(asset, targetLoan) => {
+            const activeLoan = targetLoan || loans.find(l => l.assetId === asset.id && l.status === 'active');
+            handleReturnAsset(activeLoan ? activeLoan.id : '', asset.id);
+          }}
+          activeLoans={loans}
+          user={user}
+          isAdmin={isAdmin}
+          onEdit={(asset) => setEditingAsset(asset)}
+        />
+      )}
+
       {/* Add Asset Modal */}
       {isAdmin && (
         <AddAssetModal
@@ -511,14 +576,25 @@ export default function App() {
         />
       )}
 
+      {/* Custom Confirmation Dialog */}
+      <ConfirmModal
+        isOpen={confirmDialog.isOpen}
+        title={confirmDialog.title}
+        message={confirmDialog.message}
+        confirmText={confirmDialog.confirmText}
+        cancelText={confirmDialog.cancelText}
+        variant={confirmDialog.variant}
+        onConfirm={confirmDialog.onConfirm}
+        onCancel={() => setConfirmDialog((prev) => ({ ...prev, isOpen: false }))}
+      />
+
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-full shadow-2xl flex items-center gap-3 text-xs font-bold border border-slate-800 animate-fade-in">
-          <CheckCircle2 className="w-4 h-4 text-rose-400" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
       )}
     </div>
   );
 }
-

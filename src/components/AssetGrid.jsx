@@ -2,16 +2,26 @@ import React from 'react';
 import AssetCard from './AssetCard';
 import { PackageX } from 'lucide-react';
 
-export default function AssetGrid({ assets, onBorrow, onReturn, isAdmin, onEdit, onDelete, activeLoans = [], user = null }) {
+export default function AssetGrid({
+  assets,
+  onBorrow,
+  onReturn,
+  isAdmin,
+  onEdit,
+  onDelete,
+  onClickCard,
+  activeLoans = [],
+  user = null
+}) {
   if (assets.length === 0) {
     return (
-      <div className="bg-white border border-neutral-200 rounded-2xl p-12 text-center max-w-md mx-auto my-12">
-        <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center mx-auto mb-4 text-neutral-400">
-          <PackageX className="w-6 h-6" />
+      <div className="bg-white border border-slate-200/90 rounded-[2.5rem] p-12 text-center max-w-md mx-auto my-12 shadow-lg shadow-slate-950/5">
+        <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4 text-slate-400">
+          <PackageX className="w-7 h-7" />
         </div>
-        <h3 className="text-neutral-900 font-semibold text-base mb-1">Aset Tidak Ditemukan</h3>
-        <p className="text-neutral-500 text-xs">
-          Coba sesuaikan kata kunci pencarian atau pilih kategori lainnya.
+        <h3 className="text-slate-900 font-extrabold text-base mb-1">Aset Tidak Ditemukan</h3>
+        <p className="text-slate-500 text-xs leading-relaxed">
+          Coba sesuaikan kata kunci pencarian, filter status, atau pilih kategori lainnya.
         </p>
       </div>
     );
@@ -28,6 +38,7 @@ export default function AssetGrid({ assets, onBorrow, onReturn, isAdmin, onEdit,
           isAdmin={isAdmin}
           onEdit={onEdit}
           onDelete={onDelete}
+          onClickCard={onClickCard}
           activeLoans={activeLoans}
           user={user}
         />
@@ -35,4 +46,3 @@ export default function AssetGrid({ assets, onBorrow, onReturn, isAdmin, onEdit,
     </div>
   );
 }
-
